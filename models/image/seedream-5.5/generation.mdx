@@ -73,15 +73,9 @@ Set `transparentBackground` to `true` for a transparent PNG. It works with fixed
 
 ## Cost and retries
 
-You pay for one output image plus each entry in `referenceImageKeys`, including repeated references to the same image. For a custom size, total pixels are `width × height`. Fixed sizes use the tier shown below. Transparency uses the same rates.
+You pay for one output image plus each entry in `referenceImageKeys`, including repeated references to the same image. Fixed sizes use their resolution tier. Custom sizes up to 2,610,000 total pixels use the 1K rate, and larger sizes use the 2K rate. Transparency uses the same rates.
 
-| Item | USD per image |
-| --- | ---: |
-| Input reference image | $0.0069 |
-| Output up to 2,610,000 pixels (fixed 1K) | $0.0178 |
-| Output over 2,610,000 and up to 4,624,220 pixels (about 4.62M, fixed 2K) | $0.0315 |
-
-Displayed rates are rounded to four decimal places. The API quotes and charges to six decimal places, so a displayed rate can be lower than the exact rate. [Current API pricing](https://www.creatok.ai/app/api-platform/pricing)
+See [current API pricing](https://www.creatok.ai/app/api-platform/pricing) for output and reference image rates.
 
 Set `max_cost_usd` to a decimal USD string with up to six decimal places to cap the charge for this job. If the exact quote exceeds your cap, the API returns `400 max_cost_exceeded` before creating the job or charging your wallet. The returned job shows the exact charge in `cost.amount_usd` and any refund in `cost.refunded_usd`.
 
