@@ -157,7 +157,11 @@
               "GET /publishing/connections/{connection_uid}/capabilities",
               "GET /publishing/connections/{connection_uid}/products",
               "GET /publishing/connections/{connection_uid}/music",
-              "GET /publishing/connections/{connection_uid}/photo-destinations"
+              "GET /publishing/connections/{connection_uid}/photo-destinations",
+              "GET /publishing/connections/{connection_uid}/affiliate-products",
+              "POST /publishing/connections/{connection_uid}/showcase/products",
+              "DELETE /publishing/connections/{connection_uid}/showcase/products",
+              "PATCH /publishing/connections/{connection_uid}/showcase/products"
             ]
           }
         ]
