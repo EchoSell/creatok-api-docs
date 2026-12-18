@@ -11,8 +11,7 @@ Publish to a TikTok Shop connection that you can access in your workspace. These
 - The key creator must remain a workspace member with access to the selected TikTok Shop connection.
 - Media preparation, new submissions, and Showcase changes require an active Basic or higher plan and publishing enabled for your workspace.
 - Video submissions use your API wallet. See [current pricing](https://www.creatok.ai/app/api-platform/pricing). Photo submissions, reads, Showcase changes, media preparation, and cancellation are free.
-
-Accepted tasks continue after a plan downgrade. Losing account access or workspace membership can stop an unsent task.
+- Accepted tasks continue after a plan downgrade. Losing account access or workspace membership can stop an unsent task.
 
 <Note>
   Publishing returns a task with `task_id` and `kind`. Read it through `/publishing/tasks/{kind}/{task_id}`. The generation and cleaning `/jobs` endpoints do not track publishing tasks.
@@ -25,7 +24,7 @@ curl https://api.creatok.ai/v1/publishing/connections \
   -H "Authorization: Bearer $CREATOK_API_KEY"
 ```
 
-The response contains a `data` array. Select its `connection_uid`, then inspect the connection and its capabilities:
+The response contains a `data` array. Select its `connection_uid`, then inspect the connection and its resources:
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -36,17 +35,38 @@ The response contains a `data` array. Select its `connection_uid`, then inspect 
 | `GET` | `/publishing/connections/{connection_uid}/music` | Find music by keyword or TikTok music URL. |
 | `GET` | `/publishing/connections/{connection_uid}/photo-destinations` | Find category or collection destinations for photos. |
 
-For products, use `query`, `source=showcase|shop`, and `eligibility=publishable|addable|all`. The default eligibility is `publishable`. `page_size` defaults to 20 and accepts 1–100. `page_token` is a numeric offset. Set `include_total=true` when you need a total.
+### Products
 
-For open collaboration marketplace search (`/affiliate-products`), you need a TikTok Shop Creator connection with the `creator.affiliate_collaboration.read` scope. This read-only endpoint is free and does not require a Basic or higher plan. Optional filters include `query` (single title keyword, up to 255 characters), `category_id` (first-level category ID), `commission_rate_min` (`>=`, 0–10000) and `commission_rate_max` (`<`, 1–10000, in 0.01% units where `1000` is 10.00%), `price_min` (`>=`, `> 0`) and `price_max` (`<`, `> 0`, decimal strings with up to 2 decimal places), `sort_field` (`commission_rate`, `product_sales_price`, `commission`, or `units_sold`), and `sort_order` (`ASC` or `DESC`). `page_size` defaults to 20 and accepts 1–20; pass `next_page_token` as `page_token` for the next page. In search results, `shop_ads_commission` is `null`, and `units_sold` may be `null` when precise data sharing is not granted. Searching does not add products to Showcase.
+- Filter with `query`, `source` (`showcase` or `shop`), and `eligibility` (`publishable`, `addable`, or `all`; defaults to `publishable`).
+- Pagination uses `page_size` (1–100, default `20`) and `page_token` (a numeric offset).
+- Set `include_total=true` when you need a total count.
 
-For music, provide exactly one of `query` or `url`. Keyword searches accept `search_id`, `page_token`, `region`, `language`, and `page_size` (1–50, default 20). URL lookup does not accept search pagination or locale overrides.
+### Open collaboration marketplace
 
-For photo destinations, pass `type=category` or `type=collection`. Only collection lookup accepts `page_token`. Query parameters must not be repeated.
+Search open collaboration products with `GET /publishing/connections/{connection_uid}/affiliate-products`:
+
+- **Access**: Requires a TikTok Shop Creator connection with the `creator.affiliate_collaboration.read` scope. This read-only endpoint is free, does not require a Basic or higher plan, and does not add products to Showcase.
+- **Pagination**: `page_size` defaults to `20` (1–20). Pass `next_page_token` as `page_token` for the next page.
+- **Response notes**: `shop_ads_commission` is `null` in search results, and `units_sold` may be `null` when precise data sharing is not granted.
+
+| Filter | Details |
+| --- | --- |
+| `query` | Single title keyword, up to 255 characters. |
+| `category_id` | First-level category ID. |
+| `commission_rate_min` / `commission_rate_max` | Inclusive `>=` (0–10000) and exclusive `<` (1–10000), in 0.01% units (for example, `1000` is 10.00%). |
+| `price_min` / `price_max` | Inclusive `>=` (`> 0`) and exclusive `<` (`> 0`), decimal strings with up to 2 decimal places. |
+| `sort_field` / `sort_order` | `commission_rate`, `product_sales_price`, `commission`, or `units_sold`; `ASC` or `DESC`. |
+
+### Music and photo destinations
+
+- **Music**: Provide exactly one of `query` or `url`. Keyword searches accept `search_id`, `page_token`, `region`, `language`, and `page_size` (1–50, default `20`). URL lookup does not accept search pagination or locale overrides.
+- **Photo destinations**: Pass `type=category` or `type=collection`. Only collection lookup accepts `page_token`. Query parameters must not be repeated.
 
 ## Manage showcase products
 
-Manage products in a TikTok Shop Creator Showcase using the same `/publishing/connections/{connection_uid}/showcase/products` path with different HTTP methods. These write endpoints are free, require an active Basic or higher plan with publishing enabled, and enforce per-connection Showcase write throttling (1 request per second and 10 requests per minute per key creator, connection, and operation).
+Manage products in a TikTok Shop Creator Showcase using `/publishing/connections/{connection_uid}/showcase/products`.
+
+- **Access & limits**: Free, requires an active Basic or higher plan with publishing enabled, and enforces per-connection Showcase write throttling (1 request per second and 10 requests per minute per key creator, connection, and operation).
 
 | Method | Action | Request body | Limit per request |
 | --- | --- | --- | --- |
@@ -64,9 +84,8 @@ curl -X POST "https://api.creatok.ai/v1/publishing/connections/$CONNECTION_UID/s
   }'
 ```
 
-For `POST`, TikTok can accept some items and reject others. The API returns HTTP `200` with `result.outcome` (`succeeded`, `partial_success`, or `rejected`), `succeeded_product_ids`, `failed_items`, and an asynchronous `product_sync` receipt (`queued`, `syncing`, `failed`, or `not_requested`).
-
-For `DELETE` and `PATCH`, TikTok treats each call as all-or-nothing. Successful calls return HTTP `200` with `result.outcome: "succeeded"` and `product_sync`; provider rejections return HTTP `422` with `showcase_provider_rejected`. For `PATCH`, products are pinned in the order you pass them.
+- **`POST` responses**: TikTok can accept some items and reject others. The API returns HTTP `200` with `result.outcome` (`succeeded`, `partial_success`, or `rejected`), `succeeded_product_ids`, `failed_items`, and an asynchronous `product_sync` receipt (`queued`, `syncing`, `failed`, or `not_requested`).
+- **`DELETE` and `PATCH` responses**: TikTok treats each call as all-or-nothing. Successful calls return HTTP `200` with `result.outcome: "succeeded"` and `product_sync`; provider rejections return HTTP `422` with `showcase_provider_rejected`. For `PATCH`, products are pinned in the order you pass them.
 
 <Note>
   If a Showcase write returns `503` with `showcase_result_unknown`, the change may already have run on TikTok. Do not retry blindly; verify the Showcase state in TikTok first.
@@ -74,9 +93,7 @@ For `DELETE` and `PATCH`, TikTok treats each call as all-or-nothing. Successful 
 
 ## Upload and prepare a video
 
-Follow the [Files upload flow](/guides/files) to upload your video. Complete the multipart upload before preparing it. Publishing accepts the returned `file_id`, not a URL or storage path. To publish a generated video, download its result and upload the file through this flow.
-
-Replace the example file ID and connection UID with your own values:
+Follow the [Files upload flow](/guides/files) to upload your video and complete the multipart upload before preparing it. Publishing accepts the returned `file_id`, not a URL or storage path. To publish a generated video, download its result and upload the file through this flow.
 
 ```bash
 curl https://api.creatok.ai/v1/publishing/media \
@@ -90,13 +107,12 @@ curl https://api.creatok.ai/v1/publishing/media \
   }'
 ```
 
-The HTTP `200` response contains `id`, `kind`, `connection_uid`, and `status: "prepared"`. Save the `pm_...` ID as `prepared_video_id`. A prepared ID belongs to one workspace, connection, and media kind.
-
-For a custom cover, upload an image and repeat this request with `kind: "cover"`. Save its ID as `prepared_cover_id`. Do not send `cover_uri` in a submission.
+- **Video**: The HTTP `200` response contains `id`, `kind`, `connection_uid`, and `status: "prepared"`. Save the `pm_...` ID as `prepared_video_id`. A prepared ID belongs to one workspace, connection, and media kind.
+- **Custom cover**: Upload an image and repeat this request with `kind: "cover"`. Save its ID as `prepared_cover_id`. Do not send `cover_uri` in a submission.
 
 ## Submit a video
 
-Save a new idempotency key before submitting. Replace the connection UID, prepared media ID, and product ID below with values from the preceding steps.
+Save a new `Idempotency-Key` before submitting. Replace the connection UID, prepared media ID, and product ID below with values from the preceding steps.
 
 ```bash
 curl https://api.creatok.ai/v1/publishing/tasks \
@@ -120,9 +136,9 @@ curl https://api.creatok.ai/v1/publishing/tasks \
   }'
 ```
 
-The HTTP `202` response is the publishing task. Acceptance does not mean the video has been published. Save `kind` and `task_id` for polling.
-
-Use snake_case for all publishing request fields, including nested `provider_options` fields. Unknown options are rejected.
+- The HTTP `202` response is the publishing task. Acceptance does not mean the video has been published; save `kind` and `task_id` for polling.
+- Use `snake_case` for all publishing request fields, including nested `provider_options` fields. Unknown options are rejected.
+- `media.prepared_video_id` is required for video. You may also include `media.prepared_cover_id`. Do not include `media.file_ids` for video.
 
 | Video option | Requirement |
 | --- | --- |
@@ -135,8 +151,6 @@ Use snake_case for all publishing request fields, including nested `provider_opt
 | `precheck_enabled` | Optional boolean; defaults to `true`. |
 | `cover_timestamp_ms` | Optional nonnegative frame timestamp. For an uploaded cover, use `media.prepared_cover_id`. |
 | `selected_music` | Optional object or `null`. Include `id`; optional fields are `title`, `author`, `duration`, `cover_url`, and `play_url`. |
-
-`media.prepared_video_id` is required for video. You may also include `media.prepared_cover_id`. Do not include `media.file_ids` for video.
 
 ## Submit a photo set
 
@@ -161,7 +175,9 @@ Send this body to `POST /publishing/tasks` with a fresh `Idempotency-Key`:
 }
 ```
 
-You can submit 1–35 images. Do not include prepared video or cover IDs. Photo options accept `title` (up to 5,000 characters), `is_ai_generated`, and `selected_music` in addition to the fields for the selected `post_type`:
+- Submit 1–35 images in `media.file_ids`. Do not include prepared video or cover IDs.
+- Common optional fields in `provider_options`: `title` (up to 5,000 characters), `is_ai_generated`, and `selected_music`.
+- For category and collection links, include `shop_link.group_id` from destination discovery. Omit it for `MAIN_PAGE`. Only collection links accept `shop_link.page_token`.
 
 | `post_type` | Required options |
 | --- | --- |
@@ -169,15 +185,14 @@ You can submit 1–35 images. Do not include prepared video or cover IDs. Photo 
 | `LINK_TO_ONE_PIC_ONE_PRODUCT` | One `product_links` item per image, in the same order. At most 15 images. |
 | `LINK_TO_SHOP` | `shop_link` with `group_type`: `MAIN_PAGE`, `CATEGORY_PAGE`, or `COLLECTION_PAGE`. |
 
-For category and collection links, include `shop_link.group_id` from destination discovery. Omit it for `MAIN_PAGE`. Only collection links accept `shop_link.page_token`.
-
 ## Schedule publishing
 
-`timezone` is required even for immediate submissions. Use an enum value from the API reference, such as `EST` or `GMT+8`. For local schedules in Czechia, Poland, Hungary, the Netherlands, Belgium, and Austria, use `CET`. Use `EET` for Greece, `WET` for mainland Portugal and Madeira, and `AZOT` for the Azores. These zones follow regional daylight-saving rules.
-
-Omit `schedule` to submit immediately. For a scheduled submission, set `schedule.at` to a future Unix timestamp in **milliseconds**. It must be at least 60 seconds in the future and no more than 30 days in the future. Compute it when you submit; do not reuse an old timestamp.
+- **Timezone**: `timezone` is required even for immediate submissions. Use an enum value from the API reference, such as `EST` or `GMT+8`. For local schedules in Czechia, Poland, Hungary, the Netherlands, Belgium, and Austria, use `CET`. Use `EET` for Greece, `WET` for mainland Portugal and Madeira, and `AZOT` for the Azores. These zones follow regional daylight-saving rules.
+- **Schedule time**: Omit `schedule` to submit immediately. For a scheduled submission, set `schedule.at` to a future Unix timestamp in **milliseconds**, at least 60 seconds and no more than 30 days in the future. Compute it when you submit; do not reuse an old timestamp.
 
 ## Track and cancel tasks
+
+### Poll a task
 
 ```bash
 curl "https://api.creatok.ai/v1/publishing/tasks/tiktok_shop_video/$TASK_ID" \
@@ -194,15 +209,20 @@ curl "https://api.creatok.ai/v1/publishing/tasks/tiktok_shop_video/$TASK_ID" \
 | `unknown` | The publication result is unconfirmed. Do not automatically resubmit. |
 | `canceled` | Canceled before publication. |
 
-Follow `Retry-After` when present. The API suggests 10 seconds for `queued`, `scheduled`, `running`, and `unknown` tasks. Task timestamps (`created_at`, `schedule_time`, and `completed_at`) use Unix milliseconds; the latter two may be `null`. `publish_job_id` may be `null` for older tasks.
+- Follow `Retry-After` when present. The API suggests 10 seconds for `queued`, `scheduled`, `running`, and `unknown` tasks.
+- Task timestamps (`created_at`, `schedule_time`, and `completed_at`) use Unix milliseconds; the latter two may be `null`. `publish_job_id` may be `null` for older tasks.
 
-List tasks with `GET /publishing/tasks?kind=tiktok_shop_video`. `kind` is required. Optional filters include `connection_uid`, `client_source`, `status`, `created_after_ms`, and `created_before_ms`. Pagination uses `page` (default 1) and `page_size` (1–100, default 20). The response contains `data`, `page`, `page_size`, `total`, and `has_more`.
+### List tasks
 
-Lists include authorized tasks across creation sources. Set `client_source=openapi` to select API-created tasks. Use `client_source=unknown` for tasks without a recorded source.
+- Call `GET /publishing/tasks?kind=tiktok_shop_video` (`kind` is required).
+- Optional filters: `connection_uid`, `client_source`, `status`, `created_after_ms`, and `created_before_ms`.
+- Pagination: `page` (default `1`) and `page_size` (1–100, default `20`). Returns `data`, `page`, `page_size`, `total`, and `has_more`.
+- Lists include authorized tasks across creation sources. Set `client_source=openapi` for API-created tasks, or `client_source=unknown` for tasks without a recorded source.
 
-Cancel an eligible unsent task with `POST /publishing/tasks/{kind}/{task_id}/cancel`. No body is required. A task that can no longer be canceled returns `409` with `task_not_cancellable`. Cancellation cannot remove an already published post.
+### Cancel a task and check refunds
 
-`cost.amount_usd` and `cost.refunded_usd` show booked wallet transactions as six-decimal USD strings. Confirmed failures and eligible cancellations refund the original charge. An `unknown` outcome does not trigger an automatic resend or refund.
+- Cancel an eligible unsent task with `POST /publishing/tasks/{kind}/{task_id}/cancel` (no body required). Ineligible tasks return `409` with `task_not_cancellable`. Cancellation cannot remove an already published post.
+- `cost.amount_usd` and `cost.refunded_usd` show booked wallet transactions as six-decimal USD strings. Confirmed failures and eligible cancellations refund the original charge. An `unknown` outcome does not trigger an automatic resend or refund.
 
 ## Recover an interrupted submission
 
@@ -220,8 +240,18 @@ Keep the original request body. If you retry submission, use that body and the s
 
 ## Rate limits and errors
 
-Publishing defaults to 120 read requests (`GET`) and 30 write requests (`POST`, `DELETE`, `PATCH`) per minute per workspace. Workspace-specific limits can differ. Showcase writes also apply per-connection throttling. On `429` with `rate_limited`, follow `Retry-After` before retrying.
+### Rate limits and quotas
 
-Workspaces also have a plan-based daily limit on distinct TikTok accounts published per UTC day. Exceeding it returns `429` with `daily_publish_account_limit_exceeded` and an `error.account_quota` object containing `date`, `resets_at`, `plan_code`, `limit`, `used`, `reserved`, `total`, and `can_publish`.
+- **Workspace request rate**: Defaults to 120 read requests (`GET`) and 30 write requests (`POST`, `DELETE`, `PATCH`) per minute per workspace (workspace-specific limits can differ). On `429` with `rate_limited`, follow `Retry-After` before retrying.
+- **Showcase write throttling**: Showcase writes also apply per-connection throttling (1/second and 10/minute per key creator, connection, and operation).
+- **Daily account publishing limit**: Workspaces have a plan-based daily limit on distinct TikTok accounts published per UTC day. Exceeding it returns `429` with `daily_publish_account_limit_exceeded` and an `error.account_quota` object (`date`, `resets_at`, `plan_code`, `limit`, `used`, `reserved`, `total`, and `can_publish`).
 
-Errors use the standard [error format](/guides/errors). Common codes include `plan_required`, `permission_denied`, `connection_not_found`, `capability_disabled`, `invalid_media_reference`, `invalid_parameter`, `publishing_rejected`, `daily_publish_account_limit_exceeded`, `affiliate_product_invalid_request`, `affiliate_product_permission_denied`, `affiliate_product_rate_limited`, `showcase_invalid_input`, `showcase_permission_denied`, `showcase_provider_rejected`, `showcase_rate_limited`, and `showcase_result_unknown`. A `503` with `service_unavailable` indicates temporary admission unavailability; follow its `Retry-After` header.
+### Common error codes
+
+Errors use the standard [error format](/guides/errors). A `503` with `service_unavailable` indicates temporary admission unavailability; follow its `Retry-After` header.
+
+| Scope | Common `error.code` values |
+| --- | --- |
+| Access & validation | `plan_required`, `permission_denied`, `connection_not_found`, `capability_disabled`, `invalid_media_reference`, `invalid_parameter` |
+| Publishing & quotas | `publishing_rejected`, `daily_publish_account_limit_exceeded`, `rate_limited`, `task_not_cancellable`, `idempotency_key_reused` |
+| Affiliate & Showcase | `affiliate_product_invalid_request`, `affiliate_product_permission_denied`, `affiliate_product_rate_limited`, `showcase_invalid_input`, `showcase_permission_denied`, `showcase_provider_rejected`, `showcase_rate_limited`, `showcase_result_unknown` |
