@@ -173,7 +173,7 @@ For category and collection links, include `shop_link.group_id` from destination
 
 ## Schedule publishing
 
-`timezone` is required even for immediate submissions. Use an enum value from the API reference, such as `EST` or `GMT+8`.
+`timezone` is required even for immediate submissions. Use an enum value from the API reference, such as `EST` or `GMT+8`. For local schedules in Czechia, Poland, Hungary, the Netherlands, Belgium, and Austria, use `CET`. Use `EET` for Greece, `WET` for mainland Portugal and Madeira, and `AZOT` for the Azores. These zones follow regional daylight-saving rules.
 
 Omit `schedule` to submit immediately. For a scheduled submission, set `schedule.at` to a future Unix timestamp in **milliseconds**. It must be at least 60 seconds in the future and no more than 30 days in the future. Compute it when you submit; do not reuse an old timestamp.
 
@@ -220,6 +220,8 @@ Keep the original request body. If you retry submission, use that body and the s
 
 ## Rate limits and errors
 
-Publishing defaults to 120 read requests (`GET`) and 30 write requests (`POST`, `DELETE`, `PATCH`) per minute per workspace. Workspace-specific limits can differ. Showcase writes also apply per-connection throttling. On `429`, follow `Retry-After` before retrying.
+Publishing defaults to 120 read requests (`GET`) and 30 write requests (`POST`, `DELETE`, `PATCH`) per minute per workspace. Workspace-specific limits can differ. Showcase writes also apply per-connection throttling. On `429` with `rate_limited`, follow `Retry-After` before retrying.
 
-Errors use the standard [error format](/guides/errors). Common codes include `plan_required`, `permission_denied`, `connection_not_found`, `capability_disabled`, `invalid_media_reference`, `invalid_parameter`, `publishing_rejected`, `affiliate_product_invalid_request`, `affiliate_product_permission_denied`, `affiliate_product_rate_limited`, `showcase_invalid_input`, `showcase_permission_denied`, `showcase_provider_rejected`, `showcase_rate_limited`, and `showcase_result_unknown`. A `503` with `service_unavailable` indicates temporary admission unavailability; follow its `Retry-After` header.
+Workspaces also have a plan-based daily limit on distinct TikTok accounts published per UTC day. Exceeding it returns `429` with `daily_publish_account_limit_exceeded` and an `error.account_quota` object containing `date`, `resets_at`, `plan_code`, `limit`, `used`, `reserved`, `total`, and `can_publish`.
+
+Errors use the standard [error format](/guides/errors). Common codes include `plan_required`, `permission_denied`, `connection_not_found`, `capability_disabled`, `invalid_media_reference`, `invalid_parameter`, `publishing_rejected`, `daily_publish_account_limit_exceeded`, `affiliate_product_invalid_request`, `affiliate_product_permission_denied`, `affiliate_product_rate_limited`, `showcase_invalid_input`, `showcase_permission_denied`, `showcase_provider_rejected`, `showcase_rate_limited`, and `showcase_result_unknown`. A `503` with `service_unavailable` indicates temporary admission unavailability; follow its `Retry-After` header.
