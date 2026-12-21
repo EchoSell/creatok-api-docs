@@ -383,7 +383,8 @@
                           "link_title": "Everyday bag"
                         }
                       ],
-                      "title": "Explore the details"
+                      "title": "Explore the details",
+                      "is_ai_generated": true
                     }
                   }
                 }

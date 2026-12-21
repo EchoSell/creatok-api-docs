@@ -145,12 +145,14 @@ curl https://api.creatok.ai/v1/publishing/tasks \
 | `product_id` | Required product ID, up to 64 characters. |
 | `product_title` | Required nonempty product link title. The API normalizes it to at most 30 characters. |
 | `product_name` | Optional product name used as a fallback when normalizing the link title. |
-| `title` | Optional caption, up to 4,000 characters. |
-| `description` | Optional description, up to 2,000 characters. |
-| `is_ai_generated` | Optional boolean. Set it to describe your content accurately. |
-| `precheck_enabled` | Optional boolean; defaults to `true`. |
+| `title` | Required nonempty caption, up to 4,000 characters. |
+| `description` | Optional internal description, up to 2,000 characters (not published to TikTok). |
+| `is_ai_generated` | Optional boolean. Controls AI-content labeling only (not commercial disclosure). |
+| `precheck_enabled` | Optional boolean (video only, not supported on photo sets); defaults to `true`. |
 | `cover_timestamp_ms` | Optional nonnegative frame timestamp. For an uploaded cover, use `media.prepared_cover_id`. |
-| `selected_music` | Optional object or `null`. Include `id`; optional fields are `title`, `author`, `duration`, `cover_url`, and `play_url`. |
+| `selected_music` | Optional object or `null` (omit or `null` for no BGM). Include `id`; optional fields are `title`, `author`, `duration`, `cover_url`, and `play_url`. Source video must contain an audio track (mux a silent AAC track if audio-less) or TikTok may publish silent; library music may replace original voiceover. |
+
+> **TikTok Shop API limits:** `brand_content_toggle`, `brand_organic_toggle`, `privacy_level` (including `SELF_ONLY`), and `auto_add_music` are **not supported** by TikTok Shop's official API and are rejected as unknown fields. Attaching a product link or setting `is_ai_generated: true` does not enable commercial disclosure—enable it in the TikTok app after publishing (`Profile → Open post → More (…) → Ad settings → Disclose commercial content`).
 
 ## Submit a photo set
 
@@ -187,7 +189,7 @@ Send this body to `POST /publishing/tasks` with a fresh `Idempotency-Key`:
 
 ## Schedule publishing
 
-- **Timezone**: `timezone` is required even for immediate submissions. Use an enum value from the API reference, such as `EST` or `GMT+8`. For local schedules in Czechia, Poland, Hungary, the Netherlands, Belgium, and Austria, use `CET`. Use `EET` for Greece, `WET` for mainland Portugal and Madeira, and `AZOT` for the Azores. These zones follow regional daylight-saving rules.
+- **Timezone**: `timezone` is required even for immediate submissions. Use one of the 18 supported enum values (`GMT+8`, `EST`, `PST`, `BRT`, `CST`, `UK`, `CET`, `EET`, `WET`, `AZOT`, `ICT`, `WIB`, `WITA`, `WIT`, `MYT`, `PHT`, `SGT`, `JST`)—never IANA names such as `Europe/Berlin` or `America/Sao_Paulo`. `UK` covers UK/Ireland; `CET` covers Germany, France, Italy, Spain, Czechia, Poland, Hungary, the Netherlands, Belgium, and Austria; `EET` covers Greece; `WET` covers mainland Portugal/Madeira; `AZOT` covers the Azores; `CST` represents Mexico City. These zones follow regional daylight-saving rules.
 - **Schedule time**: Omit `schedule` to submit immediately. For a scheduled submission, set `schedule.at` to a future Unix timestamp in **milliseconds**, at least 60 seconds and no more than 30 days in the future. Compute it when you submit; do not reuse an old timestamp.
 
 ## Track and cancel tasks
@@ -221,7 +223,7 @@ curl "https://api.creatok.ai/v1/publishing/tasks/tiktok_shop_video/$TASK_ID" \
 
 ### Cancel a task and check refunds
 
-- Cancel an eligible unsent task with `POST /publishing/tasks/{kind}/{task_id}/cancel` (no body required). Ineligible tasks return `409` with `task_not_cancellable`. Cancellation cannot remove an already published post.
+- Cancel an eligible unsent task with `POST /publishing/tasks/{kind}/{task_id}/cancel` (no body required). Cancellable `raw_status` values are `scheduled` and `precheck_processing` (plus `media_pending` / `media_preparing`) for video, and `scheduled` / `post_pending` for photo sets. Ineligible tasks return `409` with `task_not_cancellable`. Cancellation cannot remove an already published post.
 - `cost.amount_usd` and `cost.refunded_usd` show booked wallet transactions as six-decimal USD strings. Confirmed failures and eligible cancellations refund the original charge. An `unknown` outcome does not trigger an automatic resend or refund.
 
 ## Recover an interrupted submission
