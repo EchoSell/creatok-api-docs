@@ -5130,7 +5130,7 @@
       "post": {
         "operationId": "createImageGeneration",
         "summary": "Create an image generation job",
-        "description": "Submit an image generation request with a supported public model ID. The response is a Job. Upload reference images with POST /files when the selected model supports them. GPT Image 2.6 Flare and Sunburst bill estimated text input, image input, and image output tokens. See the model guide for supported inputs, limits, and defaults, and the pricing page for current rates. The charge appears in the returned Job. Reuse the same Idempotency-Key and body to retrieve the original Job without another charge. Poll GET /jobs/{jobId} for the stored output.",
+        "description": "Submit an image generation request with a supported public model ID. The response is a Job. Upload reference images with POST /files when the selected model supports them. GPT Image 2.5 and 2.6 (Flare and Sunburst) bill estimated text input, image input, and image output tokens. See the model guide for supported inputs, limits, and defaults, and the pricing page for current rates. The charge appears in the returned Job. Reuse the same Idempotency-Key and body to retrieve the original Job without another charge. Poll GET /jobs/{jobId} for the stored output.",
         "security": [
           {
             "ApiKey": []
@@ -5196,6 +5196,30 @@
                       "customSize": {
                         "width": 1040,
                         "height": 1040
+                      },
+                      "transparentBackground": true
+                    }
+                  }
+                },
+                "gptImage25": {
+                  "value": {
+                    "model": "gpt-image-2.5-flare",
+                    "input": {
+                      "prompt": "A product photograph of a ceramic mug on a clean desk",
+                      "resolution": "1K",
+                      "quality": "low",
+                      "aspectRatio": "1:1"
+                    }
+                  }
+                },
+                "gptImage25Transparent": {
+                  "value": {
+                    "model": "gpt-image-2.5-sunburst",
+                    "input": {
+                      "prompt": "A ceramic mug isolated on a transparent background",
+                      "customSize": {
+                        "width": 1280,
+                        "height": 1024
                       },
                       "transparentBackground": true
                     }
@@ -6918,7 +6942,9 @@
                 "type": "string",
                 "enum": [
                   "gpt-image-2.6-flare",
-                  "gpt-image-2.6-sunburst"
+                  "gpt-image-2.6-sunburst",
+                  "gpt-image-2.5-flare",
+                  "gpt-image-2.5-sunburst"
                 ]
               },
               "input": {
