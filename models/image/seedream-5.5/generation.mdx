@@ -20,7 +20,7 @@ curl https://api.creatok.ai/v1/images/generation \
     "input": {
       "prompt": "A product photograph of a ceramic mug on a clean desk",
       "resolution": "1K",
-      "aspectRatio": "1:1"
+      "aspectRatio": "auto"
     }
   }'
 ```
@@ -32,11 +32,13 @@ The API responds with HTTP `202` and a job. Poll `GET /jobs/{jobId}` and downloa
 | Field | Values | Default |
 | --- | --- | --- |
 | `input.prompt` | 1–5,000 Unicode code points after trimming | Required |
-| `input.resolution` | `1K`, `2K` | `1K` for fixed sizes |
-| `input.aspectRatio` | `1:1`, `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3`, `21:9` | `1:1` for fixed sizes |
+| `input.resolution` | `1K`, `2K` | `1K` without `customSize` |
+| `input.aspectRatio` | `auto`, `1:1`, `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3`, `21:9` | `auto` without `customSize` |
 | `input.referenceImageKeys` | Up to 10 uploaded images | Empty array |
 | `input.customSize` | An object with positive integer `width` and `height` in pixels | Optional |
 | `input.transparentBackground` | Boolean | `false` |
+
+With `aspectRatio: "auto"`, Seedream chooses the image dimensions at your selected resolution. To specify a ratio, set `aspectRatio` to a value such as `16:9`.
 
 You can also include `metadata` and `max_cost_usd` at the request root. Unknown fields return `400 invalid_parameter`.
 

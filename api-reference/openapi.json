@@ -6862,7 +6862,7 @@
                     "additionalProperties": false
                   },
                   "resolution": {
-                    "description": "Defaults to 1K for fixed sizes.",
+                    "description": "Defaults to 1K without customSize.",
                     "type": "string",
                     "enum": [
                       "1K",
@@ -6870,9 +6870,10 @@
                     ]
                   },
                   "aspectRatio": {
-                    "description": "Defaults to 1:1 for fixed sizes.",
+                    "description": "Defaults to auto. The model chooses the dimensions at the selected resolution.",
                     "type": "string",
                     "enum": [
+                      "auto",
                       "1:1",
                       "4:3",
                       "3:4",

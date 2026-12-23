@@ -32,9 +32,11 @@ This guide submits a 4-second 480p video with `seedance-2-mini`, polls the job, 
     {
       "object": "account",
       "balance": { "amount_usd": "10.000000", "enabled": true },
-      "concurrency": { "active": 0, "limit": 10 }
+      "concurrency": { "active": 0, "limit": 20 }
     }
     ```
+
+    Your workspace's API keys share the [general concurrency limit](/guides/concurrency) of 20 unfinished jobs by default.
   </Step>
   <Step title="Submit a generation job">
     Generate a new `Idempotency-Key` for each new job. Reuse it only when you retry the same request.
