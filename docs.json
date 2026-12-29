@@ -47,6 +47,7 @@
               "guides/idempotency",
               "guides/errors",
               "guides/concurrency",
+              "guides/billing-usage",
               "guides/files"
             ]
           }
@@ -133,7 +134,8 @@
             "group": "Account",
             "openapi": "api-reference/openapi.json",
             "pages": [
-              "GET /account"
+              "GET /account",
+              "GET /billing/usage"
             ]
           },
           {
