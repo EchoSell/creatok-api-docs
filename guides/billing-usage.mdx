@@ -44,8 +44,17 @@ Read the rows in `data` and the filtered cost in `total_cost_usd`. JSON uses `nu
 | `video.generation` | `video` | Videos generated |
 | `video.subtitle_removal` | `second` | Seconds of input processed |
 | `video.watermark_removal` | `second` | Seconds of input processed |
+| `video.analysis` | `job` | Completed video analyses |
 | `publishing.tiktok_shop_video` | `post` | TikTok Shop videos published |
 
-Quantity counts successful outputs on their completion date. Your [pricing](https://www.creatok.ai/app/api-platform/pricing) may use other units, such as tokens.
+The wallet charge date determines which day receives the quantity. Only successful jobs with a charge contribute usage. Pending and failed jobs contribute zero. Refunds affect cost only.
+
+For example, if you schedule a video on December 20 and it publishes on December 25, the charge appears on December 20. After publication, query December 20 again to see the successful post. Later status updates do not move the post to another day.
+
+Your [pricing](https://www.creatok.ai/app/api-platform/pricing) may use other units, such as tokens.
 
 `cost_usd` includes charges minus refunds on the dates they post. Dollar amounts use six decimal places. A job can incur a charge today and finish tomorrow. A later refund can make a day's cost negative even when quantity is zero. Top-ups, grants and manual adjustments are excluded.
+
+## Handle limits and retries
+
+Your workspace can request 10 reports per 60 seconds across all API keys and formats. Run one report at a time. If you receive `429` or `503`, wait for the number of seconds in the `Retry-After` header. If a query repeatedly times out, request a shorter date range.

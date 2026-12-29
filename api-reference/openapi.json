@@ -6012,7 +6012,7 @@
       "get": {
         "operationId": "getBillingUsage",
         "summary": "Retrieve daily billing usage",
-        "description": "Get workspace usage by date, capability and public model across all organization API keys. Select 1 to 31 inclusive days. Successful outputs count on completion. Charges and refunds count on the date they post, so cost_usd can be negative. Costs use six decimal places. total_cost_usd sums the filtered rows. Days without activity are omitted. Use format=csv to download date, capability, model, quantity, unit and cost_usd.",
+        "description": "Each workspace can request 10 reports per 60 seconds and run one report at a time. Get workspace usage by date, capability and public model across all organization API keys. Select 1 to 31 inclusive days. Successful outputs count on the original wallet charge date, even for scheduled posts. While a job is pending, its cost appears with zero quantity. After success, query the charge date again for the updated quantity. Uncharged jobs are excluded. Charges and refunds count on the date they post, so cost_usd can be negative. Costs use six decimal places. total_cost_usd sums the filtered rows. Days without activity are omitted. Use format=csv to download date, capability, model, quantity, unit and cost_usd.",
         "security": [
           {
             "ApiKey": []
@@ -6042,7 +6042,7 @@
           {
             "name": "capability",
             "in": "query",
-            "description": "Exact service ID, for example image.generation, video.generation, video.subtitle_removal, video.watermark_removal or publishing.tiktok_shop_video.",
+            "description": "Exact service ID, for example image.generation, video.generation, video.subtitle_removal, video.watermark_removal, video.analysis or publishing.tiktok_shop_video.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -6117,12 +6117,48 @@
               }
             }
           },
+          "429": {
+            "description": "Workspace rate or concurrency limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Request failed",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reporting temporarily unavailable or query timed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
