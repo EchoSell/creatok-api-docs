@@ -1,11 +1,11 @@
 ---
 title: "Daily usage and costs"
-description: "Download a daily CSV or query costs by service and model."
+description: "Query daily usage and costs by service and model in JSON."
 ---
 
 Use `GET /v1/billing/usage` with an [organization API key](/guides/authentication). You see usage across all API keys in your workspace. Choose up to 31 calendar days, including both dates.
 
-## Download a daily CSV
+## Query a single day
 
 Set both dates to the same day. This example uses Shanghai time. Omit `timezone` to use UTC.
 
@@ -14,16 +14,14 @@ curl --fail-with-body -G https://api.creatok.ai/v1/billing/usage \
   -H "Authorization: Bearer $CREATOK_API_KEY" \
   --data-urlencode "start_date=2026-12-28" \
   --data-urlencode "end_date=2026-12-28" \
-  --data-urlencode "timezone=Asia/Shanghai" \
-  --data-urlencode "format=csv" \
-  -o usage-2026-12-28.csv
+  --data-urlencode "timezone=Asia/Shanghai"
 ```
 
-The UTF-8 file has six columns in order: `date`, `capability`, `model`, `quantity`, `unit`, and `cost_usd`. Services without a model leave that field empty. If nothing matches, you receive just the header.
+The API returns JSON. Each entry in `data` includes `date`, `capability`, `model`, `quantity`, `unit`, and `cost_usd`. If nothing matches, `data` is empty and `total_cost_usd` is zero.
 
 ## Query costs for a model
 
-JSON is the default. Filter by an exact `capability`, public `model` ID, or both.
+Filter by an exact `capability`, public `model` ID, or both.
 
 ```bash
 curl -G https://api.creatok.ai/v1/billing/usage \
@@ -57,4 +55,4 @@ Your [pricing](https://www.creatok.ai/app/api-platform/pricing) may use other un
 
 ## Handle limits and retries
 
-Your workspace can request 10 reports per 60 seconds across all API keys and formats. Run one report at a time. If you receive `429` or `503`, wait for the number of seconds in the `Retry-After` header. If a query repeatedly times out, request a shorter date range.
+Your workspace can request 10 reports per 60 seconds across all API keys. Run one report at a time. If you receive `429` or `503`, wait for the number of seconds in the `Retry-After` header. If a query repeatedly times out, request a shorter date range.

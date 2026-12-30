@@ -6012,7 +6012,7 @@
       "get": {
         "operationId": "getBillingUsage",
         "summary": "Retrieve daily billing usage",
-        "description": "Each workspace can request 10 reports per 60 seconds and run one report at a time. Get workspace usage by date, capability and public model across all organization API keys. Select 1 to 31 inclusive days. Successful outputs count on the original wallet charge date, even for scheduled posts. While a job is pending, its cost appears with zero quantity. After success, query the charge date again for the updated quantity. Uncharged jobs are excluded. Charges and refunds count on the date they post, so cost_usd can be negative. Costs use six decimal places. total_cost_usd sums the filtered rows. Days without activity are omitted. Use format=csv to download date, capability, model, quantity, unit and cost_usd.",
+        "description": "Each workspace can request 10 reports per 60 seconds and run one report at a time. Get workspace usage by date, capability and public model across all organization API keys. Select 1 to 31 inclusive days. Successful outputs count on the original wallet charge date, even for scheduled posts. While a job is pending, its cost appears with zero quantity. After success, query the charge date again for the updated quantity. Uncharged jobs are excluded. Charges and refunds count on the date they post, so cost_usd can be negative. Costs use six decimal places. total_cost_usd sums the filtered rows. Days without activity are omitted.",
         "security": [
           {
             "ApiKey": []
@@ -6052,7 +6052,7 @@
           {
             "name": "model",
             "in": "query",
-            "description": "Exact public model ID. Services without a model return null in JSON and an empty CSV field.",
+            "description": "Exact public model ID. Services without a model return null.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -6067,32 +6067,15 @@
               "type": "string",
               "default": "UTC"
             }
-          },
-          {
-            "name": "format",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "json",
-                "csv"
-              ],
-              "default": "json"
-            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Daily usage or a UTF-8 CSV attachment.",
+            "description": "Daily usage and costs.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingUsage"
-                }
-              },
-              "text/csv": {
-                "schema": {
-                  "type": "string"
                 }
               }
             }
