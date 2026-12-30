@@ -1,0 +1,58 @@
+---
+title: "Daily usage and costs"
+description: "Query daily usage and costs by service and model in JSON."
+---
+
+Use `GET /v1/billing/usage` with an [organization API key](/guides/authentication). You see usage across all API keys in your workspace. Choose up to 31 calendar days, including both dates.
+
+## Query a single day
+
+Set both dates to the same day. This example uses Shanghai time. Omit `timezone` to use UTC.
+
+```bash
+curl --fail-with-body -G https://api.creatok.ai/v1/billing/usage \
+  -H "Authorization: Bearer $CREATOK_API_KEY" \
+  --data-urlencode "start_date=2026-12-28" \
+  --data-urlencode "end_date=2026-12-28" \
+  --data-urlencode "timezone=Asia/Shanghai"
+```
+
+The API returns JSON. Each entry in `data` includes `date`, `capability`, `model`, `quantity`, `unit`, and `cost_usd`. If nothing matches, `data` is empty and `total_cost_usd` is zero.
+
+## Query costs for a model
+
+Filter by an exact `capability`, public `model` ID, or both.
+
+```bash
+curl -G https://api.creatok.ai/v1/billing/usage \
+  -H "Authorization: Bearer $CREATOK_API_KEY" \
+  --data-urlencode "start_date=2026-12-01" \
+  --data-urlencode "end_date=2026-12-31" \
+  --data-urlencode "capability=image.generation" \
+  --data-urlencode "model=gpt-image-2"
+```
+
+Read the rows in `data` and the filtered cost in `total_cost_usd`. JSON uses `null` for services without a model. Each row covers one date, service and model. Dates without activity are omitted.
+
+## Interpret quantity and cost
+
+| Capability | Unit | What you receive |
+| --- | --- | --- |
+| `image.generation` | `image` | Images generated |
+| `video.generation` | `video` | Videos generated |
+| `video.subtitle_removal` | `second` | Seconds of input processed |
+| `video.watermark_removal` | `second` | Seconds of input processed |
+| `video.analysis` | `job` | Completed video analyses |
+| `publishing.tiktok_shop_video` | `post` | TikTok Shop videos published |
+
+The wallet charge date determines which day receives the quantity. Only successful jobs with a charge contribute usage. Pending and failed jobs contribute zero. Refunds affect cost only.
+
+For example, if you schedule a video on December 20 and it publishes on December 25, the charge appears on December 20. After publication, query December 20 again to see the successful post. Later status updates do not move the post to another day.
+
+Your [pricing](https://www.creatok.ai/app/api-platform/pricing) may use other units, such as tokens.
+
+`cost_usd` includes charges minus refunds on the dates they post. Dollar amounts use six decimal places. A job can incur a charge today and finish tomorrow. A later refund can make a day's cost negative even when quantity is zero. Top-ups, grants and manual adjustments are excluded.
+
+## Handle limits and retries
+
+Your workspace can request 10 reports per 60 seconds across all API keys. Run one report at a time. If you receive `429` or `503`, wait for the number of seconds in the `Retry-After` header. If a query repeatedly times out, request a shorter date range.
